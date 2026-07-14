@@ -365,6 +365,7 @@ Request:
   "type": "email",
   "provider": "merchant_email",
   "name": "WordPress Mail",
+  "credentials": {},
   "settings": {
     "executor": "wordpress_plugin"
   },
@@ -377,6 +378,10 @@ Requires feature:
 ```txt
 email_notifications
 ```
+
+For plugin-executed email, credentials are not required. The plugin may omit
+`credentials` or send an empty object; BeeWaggle treats an empty credentials
+object as no credentials.
 
 ### SMS - Ooredoo REST
 

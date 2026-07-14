@@ -41,6 +41,7 @@ export class RulesService {
         status: dto.status ?? RuleStatus.Disabled,
         conditions: dto.conditions ?? [],
         delaySeconds: dto.delaySeconds ?? 0,
+        priority: dto.priority ?? 0,
         presetKey: dto.presetKey ?? null,
         metadata: dto.metadata ?? {},
       }),

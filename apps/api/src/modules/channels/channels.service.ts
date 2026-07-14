@@ -10,6 +10,7 @@ import {
   ChannelProvider,
   ChannelType,
 } from '../../common/enums/channel.enum';
+import { JsonObject } from '../../common/types/json-object.type';
 import { EncryptionService } from '../../common/crypto/encryption.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { CreateChannelConnectionDto } from './dto/create-channel-connection.dto';
@@ -40,7 +41,7 @@ export class ChannelsService {
         provider: dto.provider,
         name: dto.name,
         enabled: dto.enabled ?? true,
-        encryptedCredentials: dto.credentials
+        encryptedCredentials: this.hasCredentials(dto.credentials)
           ? this.encryption.encryptJson(dto.credentials)
           : null,
         settings: dto.settings ?? {},
@@ -89,7 +90,7 @@ export class ChannelsService {
       provider,
       name: dto.name ?? connection.name,
       enabled: dto.enabled ?? connection.enabled,
-      encryptedCredentials: dto.credentials
+      encryptedCredentials: this.hasCredentials(dto.credentials)
         ? this.encryption.encryptJson(dto.credentials)
         : connection.encryptedCredentials,
       settings: dto.settings ?? connection.settings,
@@ -163,6 +164,10 @@ export class ChannelsService {
     }
 
     return 'feature.email_notifications';
+  }
+
+  private hasCredentials(credentials: JsonObject | undefined) {
+    return Boolean(credentials && Object.keys(credentials).length > 0);
   }
 
   private withoutCredentials(connection: ChannelConnection) {

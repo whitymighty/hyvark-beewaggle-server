@@ -53,6 +53,11 @@ export class CreateRuleDto {
   delaySeconds?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  priority?: number;
+
+  @IsOptional()
   @IsString()
   @MaxLength(120)
   presetKey?: string;
