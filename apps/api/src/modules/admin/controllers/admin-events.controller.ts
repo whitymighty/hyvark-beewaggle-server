@@ -1,12 +1,16 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 
 import { AdminTokenGuard } from '../../auth/admin-token.guard';
+import { DeliveriesService } from '../../deliveries/deliveries.service';
 import { EventsService } from '../../events/events.service';
 
 @UseGuards(AdminTokenGuard)
 @Controller('admin/events')
 export class AdminEventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly eventsService: EventsService,
+    private readonly deliveriesService: DeliveriesService,
+  ) {}
 
   @Get()
   findAll(
@@ -28,5 +32,10 @@ export class AdminEventsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.eventsService.findOne(id);
+  }
+
+  @Post(':id/evaluate')
+  evaluate(@Param('id') id: string) {
+    return this.deliveriesService.evaluateEvent(id);
   }
 }
