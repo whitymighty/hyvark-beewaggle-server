@@ -284,6 +284,28 @@ export class DeliveriesService {
     });
   }
 
+  async listAdminEmailTasks(params: {
+    tenantId?: string;
+    sourceId?: string;
+    status?: DeliveryStatus;
+    limit?: number;
+    offset?: number;
+  }) {
+    return this.deliveries.find({
+      where: {
+        ...(params.tenantId ? { tenantId: params.tenantId } : {}),
+        ...(params.sourceId ? { sourceId: params.sourceId } : {}),
+        channelType: ChannelType.Email,
+        status: params.status ?? DeliveryStatus.Queued,
+      },
+      order: {
+        createdAt: 'ASC',
+      },
+      take: Math.min(params.limit ?? 25, 100),
+      skip: params.offset ?? 0,
+    });
+  }
+
   async markEmailTaskResult(
     deliveryId: string,
     sourceId: string,
@@ -300,19 +322,21 @@ export class DeliveriesService {
       return null;
     }
 
-    delivery.status = status;
-    delivery.metadata = {
-      ...delivery.metadata,
-      emailResult: metadata,
-    };
+    return this.saveEmailTaskResult(delivery, status, metadata);
+  }
 
-    if (status === DeliveryStatus.Sent) {
-      delivery.sentAt = new Date();
-    } else {
-      delivery.failedAt = new Date();
+  async markAdminEmailTaskResult(
+    deliveryId: string,
+    status: DeliveryStatus.Sent | DeliveryStatus.Failed,
+    metadata: JsonObject,
+  ) {
+    const delivery = await this.deliveries.findOne({ where: { id: deliveryId } });
+
+    if (!delivery || delivery.channelType !== ChannelType.Email) {
+      return null;
     }
 
-    return this.deliveries.save(delivery);
+    return this.saveEmailTaskResult(delivery, status, metadata);
   }
 
   async listPushTasks(sourceId: string, limit = 25) {
@@ -446,6 +470,26 @@ export class DeliveriesService {
 
       return this.deliveries.save(delivery);
     }
+  }
+
+  private saveEmailTaskResult(
+    delivery: Delivery,
+    status: DeliveryStatus.Sent | DeliveryStatus.Failed,
+    metadata: JsonObject,
+  ) {
+    delivery.status = status;
+    delivery.metadata = {
+      ...delivery.metadata,
+      emailResult: metadata,
+    };
+
+    if (status === DeliveryStatus.Sent) {
+      delivery.sentAt = new Date();
+    } else {
+      delivery.failedAt = new Date();
+    }
+
+    return this.deliveries.save(delivery);
   }
 
   private async createDelivery(

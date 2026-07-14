@@ -22,6 +22,7 @@ import { AdminChannelsController } from './controllers/admin-channels.controller
 import { AdminContactsController } from './controllers/admin-contacts.controller';
 import { AdminDeliveriesController } from './controllers/admin-deliveries.controller';
 import { AdminDeviceTokensController } from './controllers/admin-device-tokens.controller';
+import { AdminEmailTasksController } from './controllers/admin-email-tasks.controller';
 import { AdminEntitlementsController } from './controllers/admin-entitlements.controller';
 import { AdminEventsController } from './controllers/admin-events.controller';
 import { AdminRulesController } from './controllers/admin-rules.controller';
@@ -52,6 +53,7 @@ import { AdminSummaryController } from './controllers/admin-summary.controller';
     AdminContactsController,
     AdminDeliveriesController,
     AdminDeviceTokensController,
+    AdminEmailTasksController,
     AdminEntitlementsController,
     AdminEventsController,
     AdminRulesController,
