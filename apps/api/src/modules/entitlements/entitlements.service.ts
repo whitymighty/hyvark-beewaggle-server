@@ -59,7 +59,7 @@ export class EntitlementsService {
     const usage = await this.currentUsage(tenantId);
 
     const selectedFeatures = Object.fromEntries(
-      (activeSubscription?.plan.selectedFeatures ?? [])
+      (activeSubscription?.plan?.selectedFeatures ?? [])
         .filter((feature) => feature.active)
         .map((feature) => [feature.key, true]),
     );
@@ -74,7 +74,7 @@ export class EntitlementsService {
         : null,
       subscriptionStatus: activeSubscription?.status ?? null,
       features: selectedFeatures,
-      limits: activeSubscription?.plan.limits ?? {},
+      limits: activeSubscription?.plan?.limits ?? {},
       overrides: Object.fromEntries(
         overrides
           .filter(

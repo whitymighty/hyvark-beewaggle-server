@@ -1,3 +1,4 @@
+import { BillingInterval } from '../../common/enums/billing-interval.enum';
 import { JsonObject } from '../../common/types/json-object.type';
 
 export interface DefaultPlanSeed {
@@ -6,7 +7,7 @@ export interface DefaultPlanSeed {
   description: string;
   featureKeys: string[];
   limits: JsonObject;
-  billingInterval: string | null;
+  billingInterval: BillingInterval | null;
 }
 
 export const defaultPlans: DefaultPlanSeed[] = [
@@ -33,7 +34,7 @@ export const defaultPlans: DefaultPlanSeed[] = [
     name: 'Pro',
     description:
       'Essential business automation for customer and marketplace communications.',
-    billingInterval: 'month',
+    billingInterval: BillingInterval.Month,
     featureKeys: [
       'manual_push',
       'email_notifications',
@@ -63,7 +64,7 @@ export const defaultPlans: DefaultPlanSeed[] = [
     name: 'Business',
     description:
       'Advanced notification workflows and business automation for larger stores and marketplaces.',
-    billingInterval: 'month',
+    billingInterval: BillingInterval.Month,
     featureKeys: [
       'manual_push',
       'email_notifications',

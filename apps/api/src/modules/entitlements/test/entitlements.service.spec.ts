@@ -4,22 +4,32 @@ import { SubscriptionStatus } from '../../../common/enums/subscription.enum';
 import { EntitlementsService } from '../entitlements.service';
 
 describe('EntitlementsService', () => {
-  function serviceWithPlan(features: object, limits: object, usage = []) {
+  function serviceWithPlan(
+    features: object,
+    limits: object,
+    usage = [],
+    plan: object | null | undefined = undefined,
+  ) {
     return new EntitlementsService(
       { find: jest.fn().mockResolvedValue([]) } as unknown as never,
       ({
         findOne: jest.fn().mockResolvedValue({
           status: SubscriptionStatus.Active,
-          plan: {
-            id: 'plan_1',
-            key: 'woo_pro',
-            name: 'Woo Pro',
-            selectedFeatures: Object.entries(features).map(([key, value]) => ({
-              key,
-              active: value,
-            })),
-            limits,
-          },
+          plan:
+            plan === undefined
+              ? {
+                  id: 'plan_1',
+                  key: 'woo_pro',
+                  name: 'Woo Pro',
+                  selectedFeatures: Object.entries(features).map(
+                    ([key, value]) => ({
+                      key,
+                      active: value,
+                    }),
+                  ),
+                  limits,
+                }
+              : plan,
         }),
       } as unknown as never),
       {
@@ -60,5 +70,15 @@ describe('EntitlementsService', () => {
     await expect(
       service.assertLimit('tenant_1', 'limit.active_rules', 999),
     ).resolves.toBeUndefined();
+  });
+
+  it('returns empty access when subscription plan is missing', async () => {
+    const service = serviceWithPlan({}, {}, [], null);
+
+    await expect(service.getAccess('tenant_1')).resolves.toMatchObject({
+      plan: null,
+      features: {},
+      limits: {},
+    });
   });
 });

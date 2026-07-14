@@ -1,12 +1,14 @@
 import {
   IsArray,
   IsBoolean,
+  IsEnum,
   IsObject,
   IsOptional,
   IsString,
   MaxLength,
 } from 'class-validator';
 
+import { BillingInterval } from '../../../common/enums/billing-interval.enum';
 import { JsonObject } from '../../../common/types/json-object.type';
 
 export class CreatePlanDto {
@@ -32,9 +34,8 @@ export class CreatePlanDto {
   limits?: JsonObject;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  billingInterval?: string;
+  @IsEnum(BillingInterval)
+  billingInterval?: BillingInterval;
 
   @IsOptional()
   @IsBoolean()

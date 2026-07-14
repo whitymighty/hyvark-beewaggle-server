@@ -388,6 +388,17 @@ POST /v1/admin/tenants/:tenantId/subscription/manual/cancel
 
 ## Plans
 
+Allowed `billingInterval` values:
+
+```txt
+month
+quarter
+half_year
+year
+```
+
+Use `null` for free/non-recurring plans.
+
 ## Features
 
 Features are the checklist used when creating or editing plans. A plan unlocks

@@ -40,29 +40,6 @@ export class AdminTenantsController {
     });
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.tenantsService.findOne(id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateTenantDto) {
-    return this.tenantsService.update(id, dto);
-  }
-
-  @Post(':id/deletion-request')
-  requestDeletion(
-    @Param('id') id: string,
-    @Body() dto: RequestTenantDeletionDto,
-  ) {
-    return this.tenantsService.requestDeletion(id, dto);
-  }
-
-  @Post(':id/deletion-cancel')
-  cancelDeletion(@Param('id') id: string) {
-    return this.tenantsService.cancelDeletion(id);
-  }
-
   @Get(':id/subscription')
   findSubscription(@Param('id') id: string) {
     return this.tenantsService.findSubscription(id);
@@ -153,5 +130,28 @@ export class AdminTenantsController {
   @Get(':id/billing-events')
   findBillingEvents(@Param('id') id: string) {
     return this.tenantsService.findBillingEvents(id);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.tenantsService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateTenantDto) {
+    return this.tenantsService.update(id, dto);
+  }
+
+  @Post(':id/deletion-request')
+  requestDeletion(
+    @Param('id') id: string,
+    @Body() dto: RequestTenantDeletionDto,
+  ) {
+    return this.tenantsService.requestDeletion(id, dto);
+  }
+
+  @Post(':id/deletion-cancel')
+  cancelDeletion(@Param('id') id: string) {
+    return this.tenantsService.cancelDeletion(id);
   }
 }

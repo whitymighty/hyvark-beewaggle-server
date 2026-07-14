@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { BillingInterval } from '../../../common/enums/billing-interval.enum';
 import { JsonObject } from '../../../common/types/json-object.type';
 import { Feature } from './feature.entity';
 import { Subscription } from './subscription.entity';
@@ -31,7 +32,7 @@ export class Plan {
   limits: JsonObject;
 
   @Column({ type: 'varchar', length: 40, nullable: true })
-  billingInterval: string | null;
+  billingInterval: BillingInterval | null;
 
   @Column({ type: 'boolean', default: true })
   visible: boolean;

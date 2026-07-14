@@ -152,7 +152,7 @@ export class TenantsService {
 
     return this.subscriptions.findOne({
       where: { tenantId: id },
-      relations: { plan: true },
+      relations: { plan: { selectedFeatures: true } },
       order: { createdAt: 'DESC' },
     });
   }

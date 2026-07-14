@@ -37,11 +37,6 @@ export class TenantsController {
     });
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.tenantsService.findOne(id);
-  }
-
   @Get(':id/subscription')
   findSubscription(@Param('id') id: string) {
     return this.tenantsService.findSubscription(id);
@@ -132,6 +127,11 @@ export class TenantsController {
   @Get(':id/billing-events')
   findBillingEvents(@Param('id') id: string) {
     return this.tenantsService.findBillingEvents(id);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.tenantsService.findOne(id);
   }
 
   @Patch(':id')
