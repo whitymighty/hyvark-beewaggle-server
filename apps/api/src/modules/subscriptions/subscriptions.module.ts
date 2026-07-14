@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { LicenseActivation } from './entities/license-activation.entity';
 import { Feature } from './entities/feature.entity';
 import { License } from './entities/license.entity';
@@ -13,6 +14,7 @@ import { SubscriptionsService } from './subscriptions.service';
 
 @Module({
   imports: [
+    EntitlementsModule,
     TypeOrmModule.forFeature([
       Plan,
       Feature,
