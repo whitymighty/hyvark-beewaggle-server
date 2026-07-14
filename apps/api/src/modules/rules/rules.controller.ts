@@ -1,0 +1,57 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+
+import { CreateRuleDto } from './dto/create-rule.dto';
+import { UpdateRuleDto } from './dto/update-rule.dto';
+import { RulesService } from './rules.service';
+
+@Controller('rules')
+export class RulesController {
+  constructor(private readonly rulesService: RulesService) {}
+
+  @Post()
+  create(@Body() dto: CreateRuleDto) {
+    return this.rulesService.create(dto);
+  }
+
+  @Get()
+  findAll(
+    @Query('tenantId') tenantId: string,
+    @Query('sourceId') sourceId?: string,
+  ) {
+    return this.rulesService.findAll(tenantId, sourceId);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateRuleDto) {
+    return this.rulesService.update(id, dto);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.rulesService.findOne(id);
+  }
+
+  @Post(':id/enable')
+  enable(@Param('id') id: string) {
+    return this.rulesService.enable(id);
+  }
+
+  @Post(':id/disable')
+  disable(@Param('id') id: string) {
+    return this.rulesService.disable(id);
+  }
+
+  @Delete(':id')
+  archive(@Param('id') id: string) {
+    return this.rulesService.archive(id);
+  }
+}

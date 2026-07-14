@@ -1,0 +1,182 @@
+import { ChannelType } from '../../common/enums/channel.enum';
+import { EventPurpose } from '../../common/enums/event.enum';
+import { JsonObject } from '../../common/types/json-object.type';
+
+export interface DefaultPresetSeed {
+  key: string;
+  group: string;
+  name: string;
+  eventType: string;
+  purpose: EventPurpose;
+  channels: ChannelType[];
+  delaySeconds: number;
+  conditions: JsonObject[];
+}
+
+export const defaultPresets: DefaultPresetSeed[] = [
+  {
+    key: 'user_registration',
+    group: 'customer_notifications',
+    name: 'User Registration',
+    eventType: 'commerce.user.registered',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'order_confirmation',
+    group: 'core_store',
+    name: 'Order Confirmation',
+    eventType: 'commerce.order.confirmed',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'flash_sale_started',
+    group: 'customer_notifications',
+    name: 'Flash Sale Started',
+    eventType: 'commerce.flash_sale.started',
+    purpose: EventPurpose.Marketing,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'welcome_series',
+    group: 'customer_notifications',
+    name: 'Welcome Series',
+    eventType: 'commerce.customer.welcome_series_started',
+    purpose: EventPurpose.Marketing,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'payment_failed',
+    group: 'core_store',
+    name: 'Payment Failed',
+    eventType: 'commerce.order.payment_failed',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.Email, ChannelType.FirebasePush],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'tracking_number_added',
+    group: 'shipping_fulfillment',
+    name: 'Tracking Number Added',
+    eventType: 'commerce.shipment.tracking_added',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.Email, ChannelType.FirebasePush],
+    delaySeconds: 0,
+    conditions: [
+      {
+        field: 'data.order.trackingUrl',
+        operator: 'exists',
+      },
+    ],
+  },
+  {
+    key: 'out_for_delivery',
+    group: 'shipping_fulfillment',
+    name: 'Out For Delivery',
+    eventType: 'commerce.shipment.out_for_delivery',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.FirebasePush],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'order_delivered',
+    group: 'shipping_fulfillment',
+    name: 'Order Delivered',
+    eventType: 'commerce.shipment.delivered',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.Email, ChannelType.FirebasePush],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'abandoned_cart_reminder',
+    group: 'customer_recovery',
+    name: 'Abandoned Cart Reminder',
+    eventType: 'commerce.cart.abandoned',
+    purpose: EventPurpose.Marketing,
+    channels: [ChannelType.Email, ChannelType.FirebasePush],
+    delaySeconds: 7200,
+    conditions: [],
+  },
+  {
+    key: 'low_stock_alert',
+    group: 'merchant_alerts',
+    name: 'Low Stock Alert',
+    eventType: 'commerce.product.low_stock',
+    purpose: EventPurpose.Operational,
+    channels: [ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'price_drop_alert',
+    group: 'business_commerce',
+    name: 'Price Drop Alert',
+    eventType: 'commerce.product.price_dropped',
+    purpose: EventPurpose.Marketing,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'coupon_expiring',
+    group: 'business_commerce',
+    name: 'Coupon Expiring',
+    eventType: 'commerce.coupon.expiring',
+    purpose: EventPurpose.Marketing,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'vendor_new_order',
+    group: 'marketplace_vendor',
+    name: 'Vendor New Order',
+    eventType: 'marketplace.vendor.order_created',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.Email, ChannelType.FirebasePush],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'vendor_late_shipment',
+    group: 'marketplace_vendor',
+    name: 'Vendor Late Shipment',
+    eventType: 'marketplace.vendor.shipment_late',
+    purpose: EventPurpose.Operational,
+    channels: [ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'rfq_created',
+    group: 'business_b2b',
+    name: 'RFQ Created',
+    eventType: 'b2b.rfq.created',
+    purpose: EventPurpose.Operational,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+  {
+    key: 'quote_accepted',
+    group: 'business_b2b',
+    name: 'Quote Accepted',
+    eventType: 'b2b.rfq.quote_accepted',
+    purpose: EventPurpose.Transactional,
+    channels: [ChannelType.FirebasePush, ChannelType.Email, ChannelType.Webhook],
+    delaySeconds: 0,
+    conditions: [],
+  },
+];
