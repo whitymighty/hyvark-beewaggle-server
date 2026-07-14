@@ -364,9 +364,9 @@ Body:
 ```json
 {
   "tenantId": "...",
-  "planKey": "woo_pro",
+  "planKey": "pro",
   "status": "manual_grant",
-  "expiresAt": null
+  "expiresAt": "2026-12-31T23:59:59.000Z"
 }
 ```
 
@@ -374,6 +374,9 @@ Expected behavior:
 
 - Create or update subscription
 - Set billing provider to `manual`
+- Store `expiresAt` as `currentPeriodEnd`
+- If `expiresAt` is omitted or `null`, the manual grant does not expire automatically
+- Expired manual grants should no longer return plan features in entitlement status
 - Update entitlements
 - Write audit log
 

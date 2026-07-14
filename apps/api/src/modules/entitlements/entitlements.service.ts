@@ -48,28 +48,33 @@ export class EntitlementsService {
         createdAt: 'DESC',
       },
     });
+    const activeSubscription =
+      subscription?.currentPeriodEnd &&
+      subscription.currentPeriodEnd.getTime() <= Date.now()
+        ? null
+        : subscription;
     const overrides = await this.entitlements.find({
       where: { tenantId },
     });
     const usage = await this.currentUsage(tenantId);
 
     const selectedFeatures = Object.fromEntries(
-      (subscription?.plan.selectedFeatures ?? [])
+      (activeSubscription?.plan.selectedFeatures ?? [])
         .filter((feature) => feature.active)
         .map((feature) => [feature.key, true]),
     );
 
     return {
-      plan: subscription?.plan
+      plan: activeSubscription?.plan
         ? {
-            id: subscription.plan.id,
-            key: subscription.plan.key,
-            name: subscription.plan.name,
+            id: activeSubscription.plan.id,
+            key: activeSubscription.plan.key,
+            name: activeSubscription.plan.name,
           }
         : null,
-      subscriptionStatus: subscription?.status ?? null,
+      subscriptionStatus: activeSubscription?.status ?? null,
       features: selectedFeatures,
-      limits: subscription?.plan.limits ?? {},
+      limits: activeSubscription?.plan.limits ?? {},
       overrides: Object.fromEntries(
         overrides
           .filter(

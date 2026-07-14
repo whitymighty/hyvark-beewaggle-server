@@ -208,6 +208,8 @@ export class SubscriptionsService {
         status: dto.status ?? SubscriptionStatus.ManualGrant,
         externalCustomerId: null,
         externalSubscriptionId: `manual:${dto.tenantId}`,
+        currentPeriodStart: existing?.currentPeriodStart ?? new Date(),
+        currentPeriodEnd: dto.expiresAt ? new Date(dto.expiresAt) : null,
         metadata: {},
       }),
     );
@@ -220,6 +222,12 @@ export class SubscriptionsService {
       ...subscription,
       planId: dto.planId ?? subscription.planId,
       status: dto.status ?? subscription.status,
+      currentPeriodEnd:
+        dto.expiresAt === undefined
+          ? subscription.currentPeriodEnd
+          : dto.expiresAt
+            ? new Date(dto.expiresAt)
+            : null,
     });
   }
 
