@@ -45,23 +45,25 @@ export class Delivery {
   @JoinColumn({ name: 'source_id' })
   source: Source;
 
-  @Column({ name: 'event_id', type: 'uuid' })
-  eventId: string;
+  @Column({ name: 'event_id', type: 'uuid', nullable: true })
+  eventId: string | null;
 
   @ManyToOne(() => NormalizedEvent, (event) => event.deliveries, {
-    onDelete: 'CASCADE',
+    nullable: true,
+    onDelete: 'SET NULL',
   })
   @JoinColumn({ name: 'event_id' })
-  event: NormalizedEvent;
+  event: NormalizedEvent | null;
 
-  @Column({ name: 'rule_id', type: 'uuid' })
-  ruleId: string;
+  @Column({ name: 'rule_id', type: 'uuid', nullable: true })
+  ruleId: string | null;
 
   @ManyToOne(() => Rule, (rule) => rule.deliveries, {
-    onDelete: 'CASCADE',
+    nullable: true,
+    onDelete: 'SET NULL',
   })
   @JoinColumn({ name: 'rule_id' })
-  rule: Rule;
+  rule: Rule | null;
 
   @Column({ name: 'template_id', type: 'uuid', nullable: true })
   templateId: string | null;

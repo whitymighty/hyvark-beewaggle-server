@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 
 import { SourceAuthService } from '../integrations/source-auth.service';
+import { CreateManualPushTaskDto } from './dto/create-manual-push-task.dto';
 import { SendPushTaskDto } from './dto/send-push-task.dto';
 import { DeliveriesService } from './deliveries.service';
 
@@ -45,6 +46,20 @@ export class PushTasksController {
       auth.sourceId,
       dto.tokens,
       dto.metadata ?? {},
+    );
+  }
+
+  @Post('manual')
+  async createManual(
+    @Headers('authorization') authorization: string | undefined,
+    @Headers('x-beewaggle-source-token') sourceToken: string | undefined,
+    @Body() dto: CreateManualPushTaskDto,
+  ) {
+    const auth = await this.sourceAuth.authenticate(sourceToken ?? authorization);
+    return this.deliveriesService.createManualPushTask(
+      auth.tenantId,
+      auth.sourceId,
+      dto,
     );
   }
 }

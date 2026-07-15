@@ -1,5 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bullmq';
 import { IsNull, Not, Repository } from 'typeorm';
@@ -9,7 +9,7 @@ import {
   DeliveryAttemptStatus,
   DeliveryStatus,
 } from '../../common/enums/delivery.enum';
-import { EligibilityStatus } from '../../common/enums/event.enum';
+import { EligibilityStatus, EventPurpose } from '../../common/enums/event.enum';
 import { RuleConditionOperator, RuleStatus } from '../../common/enums/rule.enum';
 import { JsonObject, JsonValue } from '../../common/types/json-object.type';
 import { ChannelConnection } from '../channels/entities/channel-connection.entity';
@@ -17,6 +17,7 @@ import { EntitlementsService } from '../entitlements/entitlements.service';
 import { NormalizedEvent } from '../events/entities/normalized-event.entity';
 import { Rule } from '../rules/entities/rule.entity';
 import { Template } from '../templates/entities/template.entity';
+import { CreateManualPushTaskDto } from './dto/create-manual-push-task.dto';
 import { Delivery } from './entities/delivery.entity';
 import { DeliveryAttempt } from './entities/delivery-attempt.entity';
 import { FirebaseFcmService } from './firebase-fcm.service';
@@ -122,6 +123,72 @@ export class DeliveriesService {
     }
 
     return { created };
+  }
+
+  async diagnoseEventEvaluation(eventId: string) {
+    const event = await this.events.findOne({ where: { id: eventId } });
+
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    const rules = await this.rules.find({
+      where: {
+        tenantId: event.tenantId,
+      },
+      order: { priority: 'DESC', createdAt: 'ASC' },
+    });
+
+    const diagnostics = rules.map((rule) => {
+      const actions = rule.actions as RuleAction[];
+      const conditions = rule.conditions as RuleCondition[];
+      const statusMatches = rule.status === RuleStatus.Enabled;
+      const eventTypeMatches = rule.eventType === event.eventType;
+      const sourceMatches =
+        rule.sourceId === null || rule.sourceId === event.sourceId;
+      const conditionsMatch = this.conditionsMatch(event, conditions);
+      const actionDiagnostics = actions.map((action) => ({
+        channelType: action.channelType,
+        templateId: action.templateId ?? null,
+        channelConnectionId: action.channelConnectionId ?? null,
+        eligible: this.isEligible(event, action.channelType),
+      }));
+      const wouldCreate =
+        statusMatches &&
+        eventTypeMatches &&
+        sourceMatches &&
+        conditionsMatch &&
+        actionDiagnostics.some((action) => action.eligible);
+
+      return {
+        id: rule.id,
+        name: rule.name,
+        status: rule.status,
+        eventType: rule.eventType,
+        sourceId: rule.sourceId,
+        priority: rule.priority,
+        statusMatches,
+        eventTypeMatches,
+        sourceMatches,
+        conditionsMatch,
+        actions: actionDiagnostics,
+        wouldCreate,
+      };
+    });
+
+    return {
+      event: {
+        id: event.id,
+        tenantId: event.tenantId,
+        sourceId: event.sourceId,
+        eventType: event.eventType,
+        purpose: event.purpose,
+        eligibility: event.eligibility,
+      },
+      rulesChecked: diagnostics.length,
+      matchingRules: diagnostics.filter((rule) => rule.wouldCreate).length,
+      rules: diagnostics,
+    };
   }
 
   findAll(params: {
@@ -351,6 +418,64 @@ export class DeliveriesService {
       },
       take: Math.min(limit, 100),
     });
+  }
+
+  async createManualPushTask(
+    tenantId: string,
+    sourceId: string,
+    dto: CreateManualPushTaskDto,
+  ) {
+    await this.entitlements.assertFeature(tenantId, 'feature.manual_push');
+    const currentUsage = await this.currentMonthlyDeliveryUsage(tenantId);
+    await this.entitlements.assertLimit(
+      tenantId,
+      'limit.monthly_deliveries',
+      currentUsage,
+    );
+
+    const channelConnection = await this.channelConnections.findOne({
+      where: { id: dto.channelConnectionId },
+    });
+
+    if (
+      !channelConnection ||
+      channelConnection.tenantId !== tenantId ||
+      channelConnection.type !== ChannelType.FirebasePush ||
+      !channelConnection.enabled ||
+      (channelConnection.sourceId && channelConnection.sourceId !== sourceId)
+    ) {
+      throw new BadRequestException('Firebase push channel connection is invalid');
+    }
+
+    const delivery = await this.deliveries.save(
+      this.deliveries.create({
+        tenantId,
+        sourceId,
+        eventId: null,
+        ruleId: null,
+        templateId: null,
+        channelConnectionId: channelConnection.id,
+        channelType: ChannelType.FirebasePush,
+        purpose: dto.purpose ?? EventPurpose.Marketing,
+        status: DeliveryStatus.Queued,
+        recipient: dto.recipient ?? { audience: 'all' },
+        renderedContent: {
+          title: dto.title,
+          body: dto.body,
+          imageUrl: dto.imageUrl ?? null,
+          payload: dto.payload ?? {},
+        },
+        metadata: {
+          ...(dto.metadata ?? {}),
+          manual: true,
+        },
+        scheduledAt: new Date(),
+      }),
+    );
+
+    await this.entitlements.incrementUsage(tenantId, 'monthly_deliveries', 1);
+
+    return delivery;
   }
 
   async sendPushTask(
@@ -629,9 +754,13 @@ export class DeliveriesService {
   }
 
   private renderObject(payload: JsonObject, event: NormalizedEvent): JsonObject {
-    return JSON.parse(
-      this.renderString(JSON.stringify(payload), event) ?? '{}',
-    ) as JsonObject;
+    const rendered = this.renderString(JSON.stringify(payload), event) ?? '{}';
+
+    try {
+      return JSON.parse(rendered) as JsonObject;
+    } catch {
+      return {};
+    }
   }
 
   private renderString(value: string | null, event: NormalizedEvent) {
