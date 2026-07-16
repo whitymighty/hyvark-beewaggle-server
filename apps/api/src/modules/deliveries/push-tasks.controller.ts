@@ -33,6 +33,20 @@ export class PushTasksController {
     );
   }
 
+  @Post('manual')
+  async createManual(
+    @Headers('authorization') authorization: string | undefined,
+    @Headers('x-beewaggle-source-token') sourceToken: string | undefined,
+    @Body() dto: CreateManualPushTaskDto,
+  ) {
+    const auth = await this.sourceAuth.authenticate(sourceToken ?? authorization);
+    return this.deliveriesService.createManualPushTask(
+      auth.tenantId,
+      auth.sourceId,
+      dto,
+    );
+  }
+
   @Post(':id/send')
   async send(
     @Headers('authorization') authorization: string | undefined,
@@ -46,20 +60,6 @@ export class PushTasksController {
       auth.sourceId,
       dto.tokens,
       dto.metadata ?? {},
-    );
-  }
-
-  @Post('manual')
-  async createManual(
-    @Headers('authorization') authorization: string | undefined,
-    @Headers('x-beewaggle-source-token') sourceToken: string | undefined,
-    @Body() dto: CreateManualPushTaskDto,
-  ) {
-    const auth = await this.sourceAuth.authenticate(sourceToken ?? authorization);
-    return this.deliveriesService.createManualPushTask(
-      auth.tenantId,
-      auth.sourceId,
-      dto,
     );
   }
 }
