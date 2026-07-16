@@ -44,6 +44,41 @@ export class SourcesService {
   ) {}
 
   async create(dto: CreateSourceDto) {
+    const existing = await this.sources.findOne({
+      where: {
+        provider: dto.provider,
+        externalRef: dto.externalRef,
+      },
+    });
+
+    if (existing) {
+      const reactivated = await this.sources.save({
+        ...existing,
+        status: SourceStatus.Active,
+        name: dto.name ?? existing.name,
+        domain: dto.domain ?? existing.domain,
+        defaultCurrency: dto.defaultCurrency ?? existing.defaultCurrency,
+        timezone: dto.timezone ?? existing.timezone,
+        locale: dto.locale ?? existing.locale,
+        capabilities: dto.capabilities ?? existing.capabilities,
+        metadata: {
+          ...existing.metadata,
+          ...(dto.metadata ?? {}),
+          reconnectedAt: new Date().toISOString(),
+          requestedTenantId: dto.tenantId,
+        },
+        disconnectedAt: null,
+        lastSeenAt: new Date(),
+      });
+      const token = await this.rotateToken(reactivated.id);
+
+      return {
+        source: reactivated,
+        sourceToken: token.sourceToken,
+        reconnected: true,
+      };
+    }
+
     const existingSources = await this.sources.count({
       where: { tenantId: dto.tenantId },
     });
@@ -80,6 +115,7 @@ export class SourcesService {
     return {
       source,
       sourceToken: rawToken,
+      reconnected: false,
     };
   }
 

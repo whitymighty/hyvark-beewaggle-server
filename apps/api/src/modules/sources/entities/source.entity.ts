@@ -23,6 +23,7 @@ import { Tenant } from '../../tenants/entities/tenant.entity';
 
 @Entity({ name: 'sources' })
 @Index(['tenantId', 'provider', 'externalRef'], { unique: true })
+@Index(['provider', 'externalRef'], { unique: true })
 export class Source {
   @PrimaryGeneratedColumn('uuid')
   id: string;
