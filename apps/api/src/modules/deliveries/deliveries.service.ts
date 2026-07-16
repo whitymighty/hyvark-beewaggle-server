@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import { InjectQueue } from '@nestjs/bullmq';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -515,12 +517,13 @@ export class DeliveriesService {
         .filter(({ result }) => this.isInvalidTokenError(result.error?.code))
         .map(({ token }) => token);
       const failedTokens = response.responses
-        .map((result, index) => ({ result, token: tokens[index] }))
+        .map((result, index) => ({ index, result, token: tokens[index] }))
         .filter(({ result }) => result.error)
-        .map(({ token, result }) => ({
-          token,
-          errorCode: result.error?.code,
-          errorMessage: result.error?.message,
+        .map(({ index, token, result }) => ({
+          index,
+          tokenHash: this.shortTokenHash(token),
+          errorCode: result.error?.code ?? null,
+          errorMessage: result.error?.message ?? null,
         }));
 
       await this.attempts.save(
@@ -539,6 +542,7 @@ export class DeliveriesService {
             successCount: response.successCount,
             failureCount: response.failureCount,
             invalidTokenCount: invalidTokens.length,
+            failedTokens,
           },
         }),
       );
@@ -556,6 +560,7 @@ export class DeliveriesService {
           successCount: response.successCount,
           failureCount: response.failureCount,
           invalidTokenCount: invalidTokens.length,
+          failedTokens,
           metadata,
         },
       };
@@ -805,6 +810,10 @@ export class DeliveriesService {
       code === 'messaging/registration-token-not-registered' ||
       code === 'messaging/invalid-registration-token'
     );
+  }
+
+  private shortTokenHash(token: string) {
+    return createHash('sha256').update(token).digest('hex').slice(0, 16);
   }
 
   private async currentMonthlyDeliveryUsage(tenantId: string) {
