@@ -671,7 +671,7 @@ export class DeliveriesService {
       await this.webhookQueue.add(
         'send',
         { deliveryId: delivery.id },
-        { delay, jobId: `webhook:${delivery.id}` },
+        { delay, jobId: `webhook-${delivery.id}` },
       );
     }
 
@@ -679,7 +679,7 @@ export class DeliveriesService {
       await this.smsQueue.add(
         'send',
         { deliveryId: delivery.id },
-        { delay, jobId: `sms:${delivery.id}` },
+        { delay, jobId: `sms-${delivery.id}` },
       );
     }
 
@@ -687,7 +687,7 @@ export class DeliveriesService {
       await this.emailTasksQueue.add(
         'ready',
         { deliveryId: delivery.id },
-        { delay, jobId: `email:${delivery.id}` },
+        { delay, jobId: `email-${delivery.id}` },
       );
     }
   }

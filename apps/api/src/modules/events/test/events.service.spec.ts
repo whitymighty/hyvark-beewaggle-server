@@ -64,7 +64,7 @@ describe('EventsService', () => {
     expect(add).toHaveBeenCalledWith(
       'evaluate-rules',
       { eventId: 'event_2' },
-      { jobId: 'event:event_2' },
+      { jobId: 'event-event_2' },
     );
   });
 

@@ -63,7 +63,7 @@ export class EventsService {
       await this.eventsQueue.add(
         'evaluate-rules',
         { eventId: saved.id },
-        { jobId: `event:${saved.id}` },
+        { jobId: `event-${saved.id}` },
       );
 
       return {
