@@ -26,6 +26,14 @@ export interface AutomationCatalogTemplate {
   metadata?: JsonObject;
 }
 
+export interface AutomationEventDefinition {
+  eventType: string;
+  audiences: string[];
+  channels: ChannelType[];
+  purposes: EventPurpose[];
+  templateCount: number;
+}
+
 @Injectable()
 export class AutomationCatalogService {
   private cachedCatalog: AutomationCatalogTemplate[] | null = null;
@@ -53,5 +61,46 @@ export class AutomationCatalogService {
     ) as AutomationCatalogTemplate[];
 
     return this.cachedCatalog;
+  }
+
+  listEventDefinitions(): AutomationEventDefinition[] {
+    const definitions = new Map<
+      string,
+      {
+        eventType: string;
+        audiences: Set<string>;
+        channels: Set<ChannelType>;
+        purposes: Set<EventPurpose>;
+        templateCount: number;
+      }
+    >();
+
+    for (const template of this.loadTemplates()) {
+      const definition =
+        definitions.get(template.eventType) ??
+        {
+          eventType: template.eventType,
+          audiences: new Set<string>(),
+          channels: new Set<ChannelType>(),
+          purposes: new Set<EventPurpose>(),
+          templateCount: 0,
+        };
+
+      definition.audiences.add(template.audience);
+      definition.channels.add(template.channelType);
+      definition.purposes.add(template.purpose);
+      definition.templateCount += 1;
+      definitions.set(template.eventType, definition);
+    }
+
+    return [...definitions.values()]
+      .map((definition) => ({
+        eventType: definition.eventType,
+        audiences: [...definition.audiences].sort(),
+        channels: [...definition.channels].sort(),
+        purposes: [...definition.purposes].sort(),
+        templateCount: definition.templateCount,
+      }))
+      .sort((a, b) => a.eventType.localeCompare(b.eventType));
   }
 }
