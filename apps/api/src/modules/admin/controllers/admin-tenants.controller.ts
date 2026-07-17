@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { AdminTokenGuard } from '../../auth/admin-token.guard';
+import { AutomationSyncService } from '../../automations/automation-sync.service';
 import { CreateTenantDto } from '../../tenants/dto/create-tenant.dto';
 import { RequestTenantDeletionDto } from '../../tenants/dto/request-tenant-deletion.dto';
 import { UpdateTenantDto } from '../../tenants/dto/update-tenant.dto';
@@ -18,7 +19,10 @@ import { TenantsService } from '../../tenants/tenants.service';
 @UseGuards(AdminTokenGuard)
 @Controller('admin/tenants')
 export class AdminTenantsController {
-  constructor(private readonly tenantsService: TenantsService) {}
+  constructor(
+    private readonly tenantsService: TenantsService,
+    private readonly automationSync: AutomationSyncService,
+  ) {}
 
   @Post()
   create(@Body() dto: CreateTenantDto) {
@@ -120,6 +124,11 @@ export class AdminTenantsController {
   @Get(':id/usage')
   findUsage(@Param('id') id: string) {
     return this.tenantsService.findUsage(id);
+  }
+
+  @Post(':id/automations/sync')
+  syncAutomations(@Param('id') id: string) {
+    return this.automationSync.syncTenant(id);
   }
 
   @Get(':id/audit-logs')

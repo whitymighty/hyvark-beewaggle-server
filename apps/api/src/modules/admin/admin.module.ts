@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AuthModule } from '../auth/auth.module';
+import { AutomationsModule } from '../automations/automations.module';
 import { ChannelsModule } from '../channels/channels.module';
 import { ContactsModule } from '../contacts/contacts.module';
 import { DeliveriesModule } from '../deliveries/deliveries.module';
@@ -36,6 +37,7 @@ import { AdminSummaryController } from './controllers/admin-summary.controller';
 @Module({
   imports: [
     AuthModule,
+    AutomationsModule,
     ChannelsModule,
     ContactsModule,
     DeliveriesModule,

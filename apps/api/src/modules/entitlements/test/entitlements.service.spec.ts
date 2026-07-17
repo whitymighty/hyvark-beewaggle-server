@@ -11,6 +11,7 @@ describe('EntitlementsService', () => {
     plan: object | null | undefined = undefined,
   ) {
     return new EntitlementsService(
+      { get: jest.fn().mockReturnValue('subscription_based') } as unknown as never,
       { find: jest.fn().mockResolvedValue([]) } as unknown as never,
       ({
         findOne: jest.fn().mockResolvedValue({

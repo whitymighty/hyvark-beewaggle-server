@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -24,6 +25,7 @@ export interface TenantAccess {
 @Injectable()
 export class EntitlementsService {
   constructor(
+    private readonly config: ConfigService,
     @InjectRepository(Entitlement)
     private readonly entitlements: Repository<Entitlement>,
     @InjectRepository(Subscription)
@@ -128,6 +130,10 @@ export class EntitlementsService {
   }
 
   async assertFeature(tenantId: string, key: string) {
+    if (this.isUnrestricted()) {
+      return;
+    }
+
     const access = await this.getAccess(tenantId);
     const override = access.overrides[key];
     const featureValue = override ?? this.readPath(access.features, key);
@@ -138,6 +144,10 @@ export class EntitlementsService {
   }
 
   async assertLimit(tenantId: string, key: string, currentValue: number) {
+    if (this.isUnrestricted()) {
+      return;
+    }
+
     const access = await this.getAccess(tenantId);
     const override = access.overrides[key];
     const limitValue = override ?? this.readPath(access.limits, key);
@@ -152,6 +162,10 @@ export class EntitlementsService {
   }
 
   async incrementUsage(tenantId: string, key: string, amount = 1) {
+    if (this.isUnrestricted()) {
+      return null;
+    }
+
     const { periodStart, periodEnd } = this.currentMonthWindow();
     const existing = await this.usageMeters.findOne({
       where: {
@@ -213,5 +227,9 @@ export class EntitlementsService {
 
       return (current as Record<string, unknown>)[segment];
     }, source) as JsonValue | undefined;
+  }
+
+  private isUnrestricted() {
+    return this.config.get<string>('app.capabilityMode') === 'unrestricted';
   }
 }

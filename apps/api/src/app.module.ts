@@ -9,6 +9,7 @@ import redisConfig from './config/redis.config';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuditModule } from './modules/audit/audit.module';
+import { AutomationsModule } from './modules/automations/automations.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { ChannelsModule } from './modules/channels/channels.module';
 import { ContactsModule } from './modules/contacts/contacts.module';
@@ -68,6 +69,7 @@ import { TenantsModule } from './modules/tenants/tenants.module';
     ContactsModule,
     DeviceTokensModule,
     IntegrationsModule,
+    AutomationsModule,
     AnalyticsModule,
     BillingModule,
     AuditModule,
