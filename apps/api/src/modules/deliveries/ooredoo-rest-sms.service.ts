@@ -154,15 +154,14 @@ export class OoredooRestSmsService {
     input: SmsSendInput,
   ) {
     return {
-      originator: settings.originator,
-      smsText: input.body,
-      recipientPhone: input.to,
-      messageType: settings.messageType ?? this.messageType(input.body),
-      defDate: settings.defDate ?? '',
-      blink: settings.blink ?? false,
-      flash: settings.flash ?? false,
-      private: settings.private ?? false,
-      metadata: input.metadata ?? {},
+      To: input.to,
+      From: settings.originator,
+      Text: input.body,
+      MessageType: settings.messageType ?? this.messageType(input.body),
+      DefDate: settings.defDate ?? '',
+      Blink: settings.blink ?? false,
+      Flash: settings.flash ?? false,
+      Private: settings.private ?? false,
     };
   }
 

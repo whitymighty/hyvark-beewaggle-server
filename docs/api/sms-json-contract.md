@@ -145,19 +145,19 @@ BeeWaggle currently sends this JSON body to Ooredoo REST:
 
 ```json
 {
-  "originator": "STORE",
-  "smsText": "Your order 10045 is confirmed.",
-  "recipientPhone": "974XXXXXXXX",
-  "messageType": "Latin",
-  "defDate": "",
-  "blink": false,
-  "flash": false,
-  "private": false,
-  "metadata": {}
+  "To": "974XXXXXXXX",
+  "From": "STORE",
+  "Text": "Your order 10045 is confirmed.",
+  "MessageType": "Latin",
+  "DefDate": "",
+  "Blink": false,
+  "Flash": false,
+  "Private": false
 }
 ```
 
-This may need adjustment after testing against Ooredoo's imported `api.json`.
+This shape was confirmed after Ooredoo returned validation errors for missing
+`To`, `From`, and `Text` fields.
 
 ## 6. Status Refresh
 
