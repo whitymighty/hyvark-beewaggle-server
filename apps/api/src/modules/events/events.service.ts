@@ -98,6 +98,35 @@ export class EventsService {
     });
   }
 
+  findEventTypes(params: {
+    category?: string;
+    active?: boolean;
+    search?: string;
+  }) {
+    const search = params.search?.toLowerCase();
+
+    return this.eventTypes
+      .find({
+        where: {
+          ...(params.category ? { category: params.category } : {}),
+          ...(params.active === undefined ? {} : { active: params.active }),
+        },
+        order: { key: 'ASC' },
+      })
+      .then((eventTypes) => {
+        if (!search) {
+          return eventTypes;
+        }
+
+        return eventTypes.filter((eventType) => {
+          return (
+            eventType.key.toLowerCase().includes(search) ||
+            eventType.category.toLowerCase().includes(search)
+          );
+        });
+      });
+  }
+
   async findOne(id: string) {
     const event = await this.events.findOne({
       where: { id },
