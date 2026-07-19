@@ -14,6 +14,7 @@ import { AdminTokenGuard } from '../../auth/admin-token.guard';
 import { ChannelsService } from '../../channels/channels.service';
 import { CreateChannelConnectionDto } from '../../channels/dto/create-channel-connection.dto';
 import { UpdateChannelConnectionDto } from '../../channels/dto/update-channel-connection.dto';
+import { VerifyChannelConnectionDto } from '../../channels/dto/verify-channel-connection.dto';
 
 @UseGuards(AdminTokenGuard)
 @Controller('admin/channel-connections')
@@ -51,6 +52,11 @@ export class AdminChannelsController {
   @Post(':id/disable')
   disable(@Param('id') id: string) {
     return this.channelsService.disable(id);
+  }
+
+  @Post(':id/verify')
+  verify(@Param('id') id: string, @Body() dto: VerifyChannelConnectionDto) {
+    return this.channelsService.verify(id, dto);
   }
 
   @Delete(':id')

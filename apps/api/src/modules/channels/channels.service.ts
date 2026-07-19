@@ -13,8 +13,10 @@ import {
 import { JsonObject } from '../../common/types/json-object.type';
 import { EncryptionService } from '../../common/crypto/encryption.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
+import { OoredooRestSmsService } from '../deliveries/ooredoo-rest-sms.service';
 import { CreateChannelConnectionDto } from './dto/create-channel-connection.dto';
 import { UpdateChannelConnectionDto } from './dto/update-channel-connection.dto';
+import { VerifyChannelConnectionDto } from './dto/verify-channel-connection.dto';
 import { ChannelConnection } from './entities/channel-connection.entity';
 
 @Injectable()
@@ -22,6 +24,7 @@ export class ChannelsService {
   constructor(
     private readonly encryption: EncryptionService,
     private readonly entitlements: EntitlementsService,
+    private readonly ooredooRestSms: OoredooRestSmsService,
     @InjectRepository(ChannelConnection)
     private readonly channelConnections: Repository<ChannelConnection>,
   ) {}
@@ -136,6 +139,54 @@ export class ChannelsService {
     return { id, deleted: true };
   }
 
+  async verify(id: string, dto: VerifyChannelConnectionDto) {
+    const connection = await this.channelConnections.findOne({ where: { id } });
+
+    if (!connection) {
+      throw new NotFoundException('Channel connection not found');
+    }
+
+    const diagnostics = this.diagnostics(connection);
+
+    if (
+      connection.type !== ChannelType.Sms ||
+      connection.provider !== ChannelProvider.OoredooRest
+    ) {
+      return {
+        channelConnectionId: id,
+        verified: false,
+        diagnostics,
+        message: 'Provider verification is not implemented for this channel',
+      };
+    }
+
+    if (!dto.to) {
+      throw new BadRequestException('Test recipient phone number is required');
+    }
+
+    const result = await this.ooredooRestSms.send(connection, {
+      to: dto.to,
+      body: dto.text ?? 'BeeWaggle SMS verification test',
+      metadata: {
+        verification: true,
+        channelConnectionId: id,
+      },
+    });
+
+    return {
+      channelConnectionId: id,
+      verified: result.ok,
+      diagnostics,
+      providerResponse: {
+        ok: result.ok,
+        status: result.status,
+        statusText: result.statusText,
+        providerMessageId: result.providerMessageId,
+        response: result.rawResponse,
+      },
+    };
+  }
+
   private validateProvider(type: ChannelType, provider: ChannelProvider) {
     const valid =
       (type === ChannelType.FirebasePush &&
@@ -175,6 +226,30 @@ export class ChannelsService {
       ...connection,
       encryptedCredentials: undefined,
       hasCredentials: Boolean(connection.encryptedCredentials),
+    };
+  }
+
+  private diagnostics(connection: ChannelConnection) {
+    const settings = connection.settings ?? {};
+    const credentials = connection.encryptedCredentials
+      ? this.encryption.decryptJson<JsonObject>(connection.encryptedCredentials)
+      : {};
+
+    return {
+      type: connection.type,
+      provider: connection.provider,
+      enabled: connection.enabled,
+      hasCredentials: Boolean(connection.encryptedCredentials),
+      credentials: {
+        customerIdPresent: typeof credentials.customerId === 'string' && credentials.customerId.length > 0,
+        usernamePresent: typeof credentials.username === 'string' && credentials.username.length > 0,
+        passwordPresent: typeof credentials.password === 'string' && credentials.password.length > 0,
+      },
+      settings: {
+        originatorPresent: typeof settings.originator === 'string' && settings.originator.length > 0,
+        usernameSeparator: settings.usernameSeparator ?? 'tilde',
+        messageType: settings.messageType ?? null,
+      },
     };
   }
 }
