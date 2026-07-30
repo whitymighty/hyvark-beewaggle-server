@@ -147,6 +147,17 @@ export class TenantsService {
     });
   }
 
+  async hardDelete(id: string) {
+    const tenant = await this.findOne(id);
+
+    await this.tenants.remove(tenant);
+
+    return {
+      id,
+      deleted: true,
+    };
+  }
+
   async findSubscription(id: string) {
     await this.findOne(id);
 

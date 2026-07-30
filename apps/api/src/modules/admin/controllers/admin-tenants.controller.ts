@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -162,5 +163,10 @@ export class AdminTenantsController {
   @Post(':id/deletion-cancel')
   cancelDeletion(@Param('id') id: string) {
     return this.tenantsService.cancelDeletion(id);
+  }
+
+  @Delete(':id')
+  hardDelete(@Param('id') id: string) {
+    return this.tenantsService.hardDelete(id);
   }
 }
