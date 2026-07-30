@@ -14,6 +14,7 @@ import { Entitlement } from '../modules/entitlements/entities/entitlement.entity
 import { EventType } from '../modules/events/entities/event-type.entity';
 import { NormalizedEvent } from '../modules/events/entities/normalized-event.entity';
 import { SourceToken } from '../modules/integrations/entities/source-token.entity';
+import { PhoneVerification } from '../modules/phone-verifications/entities/phone-verification.entity';
 import { Rule } from '../modules/rules/entities/rule.entity';
 import { Source } from '../modules/sources/entities/source.entity';
 import { LicenseActivation } from '../modules/subscriptions/entities/license-activation.entity';
@@ -50,6 +51,7 @@ export const AppDataSource = new DataSource({
     EventType,
     NormalizedEvent,
     SourceToken,
+    PhoneVerification,
     Rule,
     Source,
     LicenseActivation,

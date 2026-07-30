@@ -27,6 +27,11 @@ export const defaultFeatures: DefaultFeatureSeed[] = [
     category: 'channels',
   },
   {
+    key: 'phone_verification',
+    name: 'Phone Verification',
+    category: 'verification',
+  },
+  {
     key: 'automated_notifications',
     name: 'Automated Notifications',
     category: 'automation',

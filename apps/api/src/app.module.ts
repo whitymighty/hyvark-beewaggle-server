@@ -19,6 +19,7 @@ import { EntitlementsModule } from './modules/entitlements/entitlements.module';
 import { EventsModule } from './modules/events/events.module';
 import { HealthController } from './modules/health.controller';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
+import { PhoneVerificationsModule } from './modules/phone-verifications/phone-verifications.module';
 import { RulesModule } from './modules/rules/rules.module';
 import { SourcesModule } from './modules/sources/sources.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
@@ -69,6 +70,7 @@ import { TenantsModule } from './modules/tenants/tenants.module';
     ContactsModule,
     DeviceTokensModule,
     IntegrationsModule,
+    PhoneVerificationsModule,
     AutomationsModule,
     AnalyticsModule,
     BillingModule,
