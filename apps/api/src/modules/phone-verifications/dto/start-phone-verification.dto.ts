@@ -8,6 +8,7 @@ import {
 } from 'class-validator';
 
 import { JsonObject } from '../../../common/types/json-object.type';
+import { PhoneVerificationPurpose } from '../entities/phone-verification.entity';
 
 export class StartPhoneVerificationDto {
   @IsString()
@@ -18,6 +19,11 @@ export class StartPhoneVerificationDto {
   @IsString()
   @MaxLength(255)
   externalContactId?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^(phone_verification|login_2fa)$/)
+  purpose?: PhoneVerificationPurpose;
 
   @IsOptional()
   @IsUUID()

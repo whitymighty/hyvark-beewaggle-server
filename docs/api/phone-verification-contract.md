@@ -1,11 +1,11 @@
 # BeeWaggle Phone Verification Contract
 
-Phone verification is a BeeWaggle feature that uses SMS transport, but it is
-not normal notification automation.
+Phone verification and login 2FA use BeeWaggle's OTP flow over SMS transport,
+but they are not normal notification automation.
 
-The plugin owns the site/mobile UI flow. BeeWaggle owns OTP generation,
-hashing, expiry, attempt limits, SMS provider dispatch, and verification
-decision.
+The plugin owns the site/mobile UI and auth/session flow. BeeWaggle owns OTP
+generation, hashing, expiry, attempt limits, SMS provider dispatch, and
+verification decision.
 
 Authentication:
 
@@ -25,6 +25,7 @@ Request:
 {
   "phone": "97433554481",
   "externalContactId": "customer_205",
+  "purpose": "phone_verification",
   "channelConnectionId": "optional-sms-channel-id",
   "messageTemplate": "Your verification code is {{code}}",
   "metadata": {
@@ -36,6 +37,8 @@ Request:
 Notes:
 
 - `phone` is required.
+- `purpose` is optional and defaults to `phone_verification`.
+- Supported purposes are `phone_verification` and `login_2fa`.
 - `externalContactId` is optional but recommended.
 - `channelConnectionId` is optional. If omitted, BeeWaggle uses the first active
   SMS channel for the source, falling back to a global tenant SMS channel.
@@ -50,6 +53,7 @@ Response:
   "sourceId": "source-id",
   "phone": "97433554481",
   "externalContactId": "customer_205",
+  "purpose": "phone_verification",
   "status": "pending",
   "attemptCount": 0,
   "maxAttempts": 5,
@@ -60,6 +64,28 @@ Response:
   "updatedAt": "2026-07-30T10:05:00.000Z"
 }
 ```
+
+## Start Login 2FA
+
+Use the same endpoint with a different purpose:
+
+```http
+POST /v1/phone-verifications/start
+```
+
+Request:
+
+```json
+{
+  "phone": "97433554481",
+  "externalContactId": "customer_205",
+  "purpose": "login_2fa",
+  "messageTemplate": "Your Tendeal login code is {{code}}"
+}
+```
+
+For `login_2fa`, the site/auth plugin must keep the pending login session and
+only complete login after BeeWaggle confirms the OTP.
 
 ## Confirm Verification
 
@@ -83,6 +109,7 @@ Success response:
   "id": "verification-id",
   "phone": "97433554481",
   "externalContactId": "customer_205",
+  "purpose": "login_2fa",
   "status": "verified",
   "attemptCount": 1,
   "maxAttempts": 5,

@@ -21,6 +21,11 @@ export enum PhoneVerificationStatus {
   Expired = 'expired',
 }
 
+export enum PhoneVerificationPurpose {
+  PhoneVerification = 'phone_verification',
+  LoginTwoFactor = 'login_2fa',
+}
+
 @Entity({ name: 'phone_verifications' })
 @Index(['tenantId', 'sourceId', 'externalContactId'])
 @Index(['tenantId', 'sourceId', 'phone'])
@@ -51,6 +56,13 @@ export class PhoneVerification {
 
   @Column({ type: 'varchar', length: 80 })
   phone: string;
+
+  @Column({
+    type: 'varchar',
+    length: 40,
+    default: PhoneVerificationPurpose.PhoneVerification,
+  })
+  purpose: PhoneVerificationPurpose;
 
   @Column({ name: 'external_contact_id', type: 'varchar', length: 255, nullable: true })
   externalContactId: string | null;

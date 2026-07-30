@@ -15,6 +15,7 @@ export class AddPhoneVerifications1747056000000
         source_id uuid NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
         channel_connection_id uuid REFERENCES channel_connections(id) ON DELETE SET NULL,
         phone varchar(80) NOT NULL,
+        purpose varchar(40) NOT NULL DEFAULT 'phone_verification',
         external_contact_id varchar(255),
         code_hash varchar(255) NOT NULL,
         code_salt varchar(80) NOT NULL,

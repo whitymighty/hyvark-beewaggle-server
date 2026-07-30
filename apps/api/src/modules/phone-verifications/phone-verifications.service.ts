@@ -21,6 +21,7 @@ import { ConfirmPhoneVerificationDto } from './dto/confirm-phone-verification.dt
 import { StartPhoneVerificationDto } from './dto/start-phone-verification.dto';
 import {
   PhoneVerification,
+  PhoneVerificationPurpose,
   PhoneVerificationStatus,
 } from './entities/phone-verification.entity';
 
@@ -40,9 +41,11 @@ export class PhoneVerificationsService {
   ) {}
 
   async start(auth: AuthenticatedSource, dto: StartPhoneVerificationDto) {
+    const purpose = dto.purpose ?? PhoneVerificationPurpose.PhoneVerification;
+
     await this.entitlements.assertFeature(
       auth.tenantId,
-      'feature.phone_verification',
+      this.featureKey(purpose),
     );
 
     const channelConnection = await this.smsChannelConnection(auth, dto);
@@ -55,6 +58,7 @@ export class PhoneVerificationsService {
         sourceId: auth.sourceId,
         channelConnectionId: channelConnection.id,
         phone: dto.phone,
+        purpose,
         externalContactId: dto.externalContactId ?? null,
         codeHash: this.hashCode(code, codeSalt),
         codeSalt,
@@ -67,6 +71,7 @@ export class PhoneVerificationsService {
         failedAt: null,
         metadata: {
           ...(dto.metadata ?? {}),
+          purpose,
           provider: channelConnection.provider,
           channelConnectionId: channelConnection.id,
         },
@@ -74,9 +79,10 @@ export class PhoneVerificationsService {
     );
     const result = await this.ooredooRestSms.send(channelConnection, {
       to: dto.phone,
-      body: this.message(dto.messageTemplate, code),
+      body: this.message(dto.messageTemplate, code, purpose),
       metadata: {
         phoneVerificationId: verification.id,
+        purpose,
         externalContactId: dto.externalContactId ?? null,
       },
     });
@@ -255,8 +261,17 @@ export class PhoneVerificationsService {
     return expected.length === actual.length && timingSafeEqual(expected, actual);
   }
 
-  private message(template: string | undefined, code: string) {
-    return (template ?? 'Your verification code is {{code}}').replace(
+  private message(
+    template: string | undefined,
+    code: string,
+    purpose: PhoneVerificationPurpose,
+  ) {
+    const fallback =
+      purpose === PhoneVerificationPurpose.LoginTwoFactor
+        ? 'Your login code is {{code}}'
+        : 'Your verification code is {{code}}';
+
+    return (template ?? fallback).replace(
       /\{\{\s*code\s*\}\}/g,
       code,
     );
@@ -268,6 +283,7 @@ export class PhoneVerificationsService {
       tenantId: verification.tenantId,
       sourceId: verification.sourceId,
       phone: verification.phone,
+      purpose: verification.purpose,
       externalContactId: verification.externalContactId,
       status: verification.status,
       attemptCount: verification.attemptCount,
@@ -278,5 +294,11 @@ export class PhoneVerificationsService {
       createdAt: verification.createdAt.toISOString(),
       updatedAt: verification.updatedAt.toISOString(),
     };
+  }
+
+  private featureKey(purpose: PhoneVerificationPurpose) {
+    return purpose === PhoneVerificationPurpose.LoginTwoFactor
+      ? 'feature.two_factor_auth'
+      : 'feature.phone_verification';
   }
 }

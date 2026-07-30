@@ -32,6 +32,11 @@ export const defaultFeatures: DefaultFeatureSeed[] = [
     category: 'verification',
   },
   {
+    key: 'two_factor_auth',
+    name: 'Two-Factor Authentication',
+    category: 'verification',
+  },
+  {
     key: 'automated_notifications',
     name: 'Automated Notifications',
     category: 'automation',
